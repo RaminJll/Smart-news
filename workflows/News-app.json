@@ -1,0 +1,115 @@
+{
+  "name": "News-app",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ace06750-db10-49d5-9867-89b8a0fa8e18",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://rss.app/feeds/RZxtJt38LXdSIeLL.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "1318d53c-52b2-4b71-9b10-f5de1685b6f4",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tu es un analyste expert. Analyse la news suivante :\n\nTitre : {{ $json.title }}\n\nInstructions :\n1. Fais un résumé d'une phrase.\n2. Explique l'Impact (tech ou géopolitique).\n3. Note l'importance de 1 à 10.\n\nRéponds au format suivant :\nRésumé : \nImpact : \nImportance :",
+        "messages": {
+          "messageValues": []
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        416,
+        0
+      ],
+      "id": "ca6f0348-75ca-4f49-96eb-5806ee8992e1",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        416,
+        192
+      ],
+      "id": "b7684520-a1ea-4a5e-8da9-cf37b45630ab",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "k3ghwpshhXiCaVwn",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "650293d9-3f51-4d95-8896-f1382b7b5601",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "06487639c4700fb3923d0fd2529749bd1df8bbd51f060a04bed1926b44b5f81d"
+  },
+  "id": "PKIlTOKJwYPio7xh",
+  "tags": []
+}
